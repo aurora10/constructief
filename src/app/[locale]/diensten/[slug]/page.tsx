@@ -104,21 +104,18 @@ export async function generateMetadata({
   const isCityOnlyPage = Boolean(cityData && !trade);
   const isIndexable =
     locale !== 'ru' && (!isCityOnlyPage || indexedCitySlugs.includes(cityData!.slug));
-  // hreflang must describe the SAME set of URLs on every locale's copy of a page,
-  // so the ru alternate is only advertised for trade pages (where ru is indexed).
-  const ruIndexable = Boolean(trade);
 
   const languages: Record<string, string> = {};
   if (isIndexable) {
     languages.nl = `${baseUrl}/nl/diensten/${slug}`;
     languages.fr = `${baseUrl}/fr/diensten/${slug}`;
     languages.en = `${baseUrl}/en/diensten/${slug}`;
-    if (ruIndexable) {
-      languages.ru = `${baseUrl}/ru/diensten/${slug}`;
-    }
+    // No `ru` alternate: the ru copies are noindexed (see the guard above), and
+    // hreflang must only point at indexable URLs. Advertising a translation that
+    // says "don't index me" asks Google to reconcile two opposite signals.
     languages['x-default'] = `${baseUrl}/nl/diensten/${slug}`;
   } else {
-    // Non-indexed copies (thin city pages, and ru city pages) point the
+    // Non-indexed copies (thin city pages, and all ru pages) point the
     // default/alternate language at the canonical nl version so they read as
     // duplicates of a single indexed page rather than as standalone pages.
     languages['x-default'] = `${baseUrl}/nl/diensten/${slug}`;
